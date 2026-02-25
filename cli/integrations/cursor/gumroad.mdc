@@ -1,0 +1,25 @@
+---
+description: Gumroad API integration patterns and CLI/MCP usage
+globs: ["**/gumroad/**", "**/*gumroad*"]
+alwaysApply: false
+---
+
+When working with Gumroad integrations:
+- Prefer MCP tools (gumroad_*) over shelling out to the CLI
+- All monetary values from the API are in cents — divide by 100 for display
+- Product IDs are base64-encoded strings (e.g., "A-m3CDDC5dlrSdKZp0RFhA==")
+- Sales pagination uses `page_key` cursors, not page numbers
+- The CLI auto-paginates by default; use `--no-paginate` for single pages
+- License verification does not require auth; all other endpoints do
+- Always use `--json` flag when parsing CLI output programmatically
+- Subscription statuses: alive, pending_cancellation, pending_failure, failed_payment, cancelled
+
+Available MCP tools:
+- `gumroad_products_list` / `gumroad_products_view` — Product management
+- `gumroad_sales_list` / `gumroad_sales_view` / `gumroad_sales_refund` — Sales
+- `gumroad_licenses_verify` / `enable` / `disable` / `rotate` — License keys
+- `gumroad_subscribers_list` — Subscriber management
+- `gumroad_payouts_list` / `gumroad_payouts_upcoming` — Payout info
+- `gumroad_offers_list` / `gumroad_offers_create` — Discount codes
+- `gumroad_webhooks_list` / `gumroad_webhooks_create` — Webhooks
+- `gumroad_status` — Revenue dashboard summary

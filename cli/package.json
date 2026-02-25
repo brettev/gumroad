@@ -1,0 +1,53 @@
+{
+  "name": "gumroad-cli",
+  "version": "1.0.0",
+  "description": "AI-native CLI for Gumroad — sell stuff and see what sticks",
+  "type": "module",
+  "bin": {
+    "gumroad": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "gumroad",
+    "cli",
+    "mcp",
+    "ai",
+    "model-context-protocol",
+    "creator-economy",
+    "api"
+  ],
+  "author": "brettevanson",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/brettev/gumroad-cli"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "chalk": "^5.4.1",
+    "cli-table3": "^0.6.5",
+    "commander": "^13.1.0",
+    "inquirer": "^12.4.2",
+    "open": "^10.1.0",
+    "openai": "^4.85.0",
+    "ora": "^8.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.0"
+  }
+}

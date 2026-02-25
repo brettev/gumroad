@@ -1,0 +1,11 @@
+# Gumroad Integration Rules
+
+When working with Gumroad:
+- Use the `gumroad` CLI or MCP server (gumroad_* tools) for API operations
+- All monetary values from the Gumroad API are in cents — divide by 100 for display
+- Product IDs are base64-encoded strings
+- The CLI auto-paginates; use --json for machine-readable output
+- License verification does not require authentication
+- MCP server: start with `gumroad mcp` (stdio transport)
+- Available MCP tools: gumroad_products_list, gumroad_sales_list, gumroad_licenses_verify, gumroad_status, and 20+ more
+- Webhook events: sale, refund, dispute, dispute_won, cancellation, subscription_updated, subscription_ended, subscription_restarted

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "gumroad": {
+      "command": "npx",
+      "args": ["-y", "gumroad-cli", "mcp"]
+    }
+  }
+}

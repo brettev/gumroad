@@ -1,0 +1,175 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Gumroad API",
+    "version": "2.0.0",
+    "description": "REST API for Gumroad — sell stuff and see what sticks. All monetary values are in cents.",
+    "contact": { "url": "https://gumroad.com" }
+  },
+  "servers": [
+    { "url": "https://api.gumroad.com/v2" }
+  ],
+  "paths": {
+    "/user": {
+      "get": {
+        "operationId": "getUser",
+        "summary": "Get authenticated user profile",
+        "parameters": [{ "$ref": "#/components/parameters/AccessToken" }],
+        "responses": { "200": { "description": "User profile" } }
+      }
+    },
+    "/products": {
+      "get": {
+        "operationId": "listProducts",
+        "summary": "List all products",
+        "parameters": [{ "$ref": "#/components/parameters/AccessToken" }],
+        "responses": { "200": { "description": "Array of products" } }
+      }
+    },
+    "/products/{id}": {
+      "get": {
+        "operationId": "getProduct",
+        "summary": "Get product details",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "$ref": "#/components/parameters/AccessToken" }
+        ],
+        "responses": { "200": { "description": "Product details" } }
+      },
+      "delete": {
+        "operationId": "deleteProduct",
+        "summary": "Delete a product",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "$ref": "#/components/parameters/AccessToken" }
+        ],
+        "responses": { "200": { "description": "Deletion result" } }
+      }
+    },
+    "/products/{id}/enable": {
+      "put": {
+        "operationId": "enableProduct",
+        "summary": "Publish a product",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "$ref": "#/components/parameters/AccessToken" }
+        ],
+        "responses": { "200": { "description": "Updated product" } }
+      }
+    },
+    "/products/{id}/disable": {
+      "put": {
+        "operationId": "disableProduct",
+        "summary": "Unpublish a product",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "$ref": "#/components/parameters/AccessToken" }
+        ],
+        "responses": { "200": { "description": "Updated product" } }
+      }
+    },
+    "/sales": {
+      "get": {
+        "operationId": "listSales",
+        "summary": "List sales with optional filters",
+        "parameters": [
+          { "$ref": "#/components/parameters/AccessToken" },
+          { "name": "after", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "before", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "product_id", "in": "query", "schema": { "type": "string" } },
+          { "name": "email", "in": "query", "schema": { "type": "string" } },
+          { "name": "page_key", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Paginated sales" } }
+      }
+    },
+    "/sales/{id}": {
+      "get": {
+        "operationId": "getSale",
+        "summary": "Get sale details",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "$ref": "#/components/parameters/AccessToken" }
+        ],
+        "responses": { "200": { "description": "Sale details" } }
+      }
+    },
+    "/sales/{id}/refund": {
+      "put": {
+        "operationId": "refundSale",
+        "summary": "Refund a sale",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "$ref": "#/components/parameters/AccessToken" }
+        ],
+        "responses": { "200": { "description": "Refund result" } }
+      }
+    },
+    "/licenses/verify": {
+      "post": {
+        "operationId": "verifyLicense",
+        "summary": "Verify a license key (no auth required)",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "product_id": { "type": "string" },
+                  "license_key": { "type": "string" },
+                  "increment_uses_count": { "type": "boolean" }
+                },
+                "required": ["product_id", "license_key"]
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "License verification result" } }
+      }
+    },
+    "/payouts": {
+      "get": {
+        "operationId": "listPayouts",
+        "summary": "List payout history",
+        "parameters": [{ "$ref": "#/components/parameters/AccessToken" }],
+        "responses": { "200": { "description": "Paginated payouts" } }
+      }
+    },
+    "/payouts/upcoming": {
+      "get": {
+        "operationId": "upcomingPayouts",
+        "summary": "View upcoming payouts",
+        "parameters": [{ "$ref": "#/components/parameters/AccessToken" }],
+        "responses": { "200": { "description": "Upcoming payouts" } }
+      }
+    },
+    "/resource_subscriptions": {
+      "get": {
+        "operationId": "listWebhooks",
+        "summary": "List webhook subscriptions",
+        "parameters": [
+          { "$ref": "#/components/parameters/AccessToken" },
+          { "name": "resource_name", "in": "query", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Webhook subscriptions" } }
+      },
+      "put": {
+        "operationId": "createWebhook",
+        "summary": "Create a webhook subscription",
+        "parameters": [{ "$ref": "#/components/parameters/AccessToken" }],
+        "responses": { "200": { "description": "Created subscription" } }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "AccessToken": {
+        "name": "access_token",
+        "in": "query",
+        "required": true,
+        "schema": { "type": "string" },
+        "description": "Gumroad API access token"
+      }
+    }
+  }
+}
