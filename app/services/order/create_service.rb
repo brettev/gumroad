@@ -69,12 +69,12 @@ class Order::CreateService
         if sca_response
           # Subscription restart SCA: add the upgrade purchase to the order so the
           # confirm endpoint can find it, and use the `order` key the frontend expects
-          if sca_response[:purchase].is_a?(Hash) && (upgrade_purchase = Purchase.find_by_external_id(sca_response[:purchase][:id]))
+          if sca_response[:purchase].is_a?(Hash) && (upgrade_purchase = Purchase.find_by_secure_external_id(sca_response[:purchase][:id], scope: "confirm"))
             order.purchases << upgrade_purchase
             order.save!
             sca_response = sca_response.except(:purchase).merge(
               order: {
-                id: order.external_id,
+                id: order.secure_external_id(scope: "confirm", expires_at: 1.hour.from_now),
                 stripe_connect_account_id: sca_response.dig(:purchase, :stripe_connect_account_id)
               }
             )

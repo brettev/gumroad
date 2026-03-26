@@ -96,6 +96,7 @@ export const ProductsPageProductsTable = (props: {
             <TableHead {...thProps("status")} title="Sort by Status">
               Status
             </TableHead>
+            <TableHead />
           </TableRow>
         </TableHeader>
 
@@ -106,7 +107,7 @@ export const ProductsPageProductsTable = (props: {
                 href={product.can_edit ? product.edit_url : product.url}
                 thumbnail={product.thumbnail?.url ?? null}
               />
-              <TableCell className="w-full" hideLabel>
+              <TableCell hideLabel>
                 <div>
                   {/* Safari currently doesn't support position: relative on <tr>, so we can't make the whole row a link here */}
                   {product.can_edit ? (
@@ -120,7 +121,7 @@ export const ProductsPageProductsTable = (props: {
                   )}
 
                   <Link href={product.url} title={product.url} target="_blank" rel="noreferrer">
-                    <small>{product.url_without_protocol}</small>
+                    <small className="block">{product.url_without_protocol}</small>
                   </Link>
                 </div>
               </TableCell>
@@ -131,7 +132,7 @@ export const ProductsPageProductsTable = (props: {
                 </Link>
 
                 {product.remaining_for_sale_count ? (
-                  <small>{product.remaining_for_sale_count.toLocaleString(locale)} remaining</small>
+                  <small className="block">{product.remaining_for_sale_count.toLocaleString(locale)} remaining</small>
                 ) : null}
               </TableCell>
 

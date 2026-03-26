@@ -208,13 +208,13 @@ describe LinksController, :vcr, inertia: true do
         let(:request_params) { { id: product.unique_permalink } }
       end
 
-      it "assigns the correct instance variables" do
+      it "renders the Inertia product edit page" do
         get :edit, params: { id: product.unique_permalink }
         expect(response).to be_successful
-
-        product_presenter = assigns(:presenter)
-        expect(product_presenter.product).to eq(product)
-        expect(product_presenter.pundit_user).to eq(controller.pundit_user)
+        expect(inertia).to render_component("Products/Edit")
+        expect(inertia.props[:id]).to eq(product.external_id)
+        expect(inertia.props[:unique_permalink]).to eq(product.unique_permalink)
+        expect(inertia.props[:dropbox_api_key]).to eq(DROPBOX_PICKER_API_KEY)
       end
 
       context "with other user not owning the product" do
@@ -250,6 +250,14 @@ describe LinksController, :vcr, inertia: true do
           sign_in bundle.user
           get :edit, params: { id: bundle.unique_permalink }
           expect(response).to redirect_to(edit_bundle_product_path(bundle.external_id))
+        end
+      end
+
+      context "with wildcard sub-path" do
+        it "renders the Inertia page for sub-routes" do
+          get :edit, params: { id: product.unique_permalink, other: "content" }
+          expect(response).to be_successful
+          expect(inertia).to render_component("Products/Edit")
         end
       end
     end
@@ -1298,6 +1306,26 @@ describe LinksController, :vcr, inertia: true do
 
           new_external_id_1, new_external_id_2 = @product.product_files.alive.map(&:external_id)
           expect(@product.reload.rich_content_json).to eq([{ id: rich_content.external_id, page_id: rich_content.external_id, variant_id: nil, title: "Page title", description: { type: "doc", content: old_rich_content.dup.concat([{ "type" => "fileEmbed", "attrs" => { "id" => new_external_id_1, "uid" => "64e84875-c795-567c-d2dd-96336ab093d5" } }, { "type" => "fileEmbed", "attrs" => { "id" => new_external_id_2, "uid" => "0c042930-2df1-4583-82ef-a6317213868d" } }]) }, updated_at: rich_content.reload.updated_at }])
+        end
+
+        it "does not produce transitive ID collisions when a new file's external_id matches another file's placeholder ID" do
+          rich_content_node = {
+            "type" => "doc",
+            "content" => [
+              { "type" => "fileEmbed", "attrs" => { "id" => "placeholder_a" } },
+              { "type" => "fileEmbed", "attrs" => { "id" => "placeholder_b" } },
+            ],
+          }
+
+          mappings = {
+            "placeholder_a" => "placeholder_b",  # File A's new external_id == File B's old placeholder
+            "placeholder_b" => "real_b",          # File B's new external_id
+          }
+
+          @product.send(:apply_rich_content_id_mappings, rich_content_node, mappings)
+
+          embed_ids = rich_content_node["content"].map { |node| node["attrs"]["id"] }
+          expect(embed_ids).to eq(["placeholder_b", "real_b"])
         end
 
         it "saves variant-level rich content containing file embeds with the persisted IDs" do

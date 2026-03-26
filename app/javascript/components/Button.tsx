@@ -22,7 +22,7 @@ export const brandNames = [
 export type BrandName = (typeof brandNames)[number];
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 cursor-pointer border border-border rounded text-current font-[inherit] no-underline transition-transform hover:-translate-1 hover:shadow active:translate-0 active:shadow-none disabled:opacity-30 disabled:hover:translate-0 disabled:hover:shadow-none",
+  "inline-flex items-center justify-center gap-2 cursor-pointer border border-border rounded text-current font-[inherit] no-underline transition-transform hover:-translate-1 hover:shadow active:translate-0 active:shadow-none",
   {
     variants: {
       variant: {
@@ -34,6 +34,7 @@ export const buttonVariants = cva(
       size: {
         default: "px-4 py-3 text-base leading-snug",
         sm: "p-2 text-sm leading-[1.3]",
+        icon: "size-12 box-border",
       },
       color: {
         default: "bg-transparent",
@@ -121,7 +122,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, color, outline, size, disabled, children, asChild = false, ...props }, ref) => {
     const variant = outline ? "outline" : color === "danger" ? "destructive" : "default";
 
-    const classes = classNames(buttonVariants({ variant, size, color: color || undefined }), className);
+    const classes = classNames(
+      buttonVariants({ variant, size, color: color || undefined }),
+      disabled && "cursor-not-allowed opacity-30 hover:translate-0 hover:shadow-none",
+      className,
+    );
     const Comp = asChild ? Slot : "button";
 
     return (

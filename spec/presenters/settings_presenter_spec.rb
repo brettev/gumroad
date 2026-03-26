@@ -325,13 +325,13 @@ describe SettingsPresenter do
       end
 
       it "returns the correct props" do
-        expect(presenter.password_props).to eq(require_old_password: false, settings_pages:)
+        expect(presenter.password_props).to eq(require_old_password: false, settings_pages:, show_authenticator_app_settings: false, authenticator_app_enabled: false)
       end
     end
 
     context "when seller is registered using email" do
       it "returns the correct props" do
-        expect(presenter.password_props).to eq(require_old_password: true, settings_pages:)
+        expect(presenter.password_props).to eq(require_old_password: true, settings_pages:, show_authenticator_app_settings: false, authenticator_app_enabled: false)
       end
     end
   end
@@ -569,8 +569,8 @@ describe SettingsPresenter do
         payouts_paused_by: nil,
         payouts_paused_for_reason: nil,
         payouts_paused_by_user: false,
-        payout_threshold_cents: 1000,
-        minimum_payout_threshold_cents: 1000,
+        payout_threshold_cents: Payouts::MIN_AMOUNT_CENTS,
+        minimum_payout_threshold_cents: Payouts::MIN_AMOUNT_CENTS,
         payout_country_name: nil,
         payout_frequency: User::PayoutSchedule::WEEKLY,
         payout_frequency_daily_supported: false,
@@ -817,6 +817,19 @@ describe SettingsPresenter do
 
       it "returns the payout threshold" do
         expect(presenter.payments_props[:payout_threshold_cents]).to eq(5000)
+      end
+    end
+
+    context "when seller is in a cross-border payout country with a stored threshold below the country minimum" do
+      let!(:compliance_info) { create(:user_compliance_info_korea, user: seller) }
+
+      before do
+        seller.update!(payout_threshold_cents: 1000)
+      end
+
+      it "returns the stored payout threshold, not the effective minimum" do
+        expect(seller.minimum_payout_amount_cents).to be > 1000
+        expect(presenter.payments_props[:payout_threshold_cents]).to eq(1000)
       end
     end
 

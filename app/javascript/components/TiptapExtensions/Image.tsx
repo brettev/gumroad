@@ -1,3 +1,4 @@
+import { Image as ImageIcon } from "@boxicons/react";
 import { Node as TiptapNode } from "@tiptap/core";
 import { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { EditorView } from "@tiptap/pm/view";
@@ -6,6 +7,7 @@ import * as React from "react";
 import { cast } from "ts-safe-cast";
 
 import { assertDefined } from "$app/utils/assert";
+import { classNames } from "$app/utils/classNames";
 import FileUtils from "$app/utils/file";
 
 import { LoadingSpinner } from "$app/components/LoadingSpinner";
@@ -101,6 +103,11 @@ const ImageNodeView = ({ node, editor, getPos }: NodeViewProps) => {
   const imageMarkup = (
     <img
       {...{ ...attrs, uploading: undefined }}
+      className={classNames(
+        "selection:bg-muted",
+        editor.isEditable && "cursor-pointer",
+        hasFocus && "outline-2 outline-accent",
+      )}
       onLoad={() => setIsImageLoaded(true)}
       onClick={handleImageClick}
       data-drag-handle
@@ -110,11 +117,7 @@ const ImageNodeView = ({ node, editor, getPos }: NodeViewProps) => {
 
   return (
     <NodeViewWrapper>
-      <figure
-        ref={nodeRef}
-        data-has-focus={hasFocus || undefined}
-        style={isUploading ? { position: "relative" } : undefined}
-      >
+      <figure ref={nodeRef} style={isUploading ? { position: "relative" } : undefined}>
         {attrs.link ? (
           <a href={cast(attrs.link)} target="_blank" rel="noopener noreferrer nofollow">
             {imageMarkup}
@@ -223,11 +226,12 @@ export const Image = TiptapNode.create({
       <>
         <MenuItem
           name="Insert image"
-          icon="image"
+          icon={<ImageIcon className="size-5" />}
           active={editor.isActive("image")}
           onClick={() => inputRef.current?.click()}
         />
         <input
+          className="sr-only"
           ref={inputRef}
           multiple
           type="file"

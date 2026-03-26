@@ -303,8 +303,8 @@ describe("Product Edit Rich Text Editor", type: :system, js: true) do
       expect(page).to have_link("Google", href: "https://google.com")
       expect(page).to have_text("Visit Google to explore the web", normalize_ws: true)
       expect(page).to have_text("And also visit Gumroad to buy products from indie creators", normalize_ws: true)
+      click_on "Gumroad"
     end
-    click_on "Gumroad"
     within_disclosure "Gumroad" do
       expect(page).to have_field("Enter text", with: "Gumroad")
       expect(page).to have_field("Enter URL", with: "https://gumroad.com")
@@ -386,7 +386,7 @@ describe("Product Edit Rich Text Editor", type: :system, js: true) do
     visit("/products/#{@product.unique_permalink}/edit")
     rich_text_editor_input = find("[aria-label='Description']")
     select_disclosure "Insert" do
-      click_on "Twitter post"
+      click_on "X post"
     end
     within_modal do
       fill_in "URL", with: "https://twitter.com/gumroad/status/1380521414818557955"
@@ -525,7 +525,7 @@ describe("Product Edit Rich Text Editor", type: :system, js: true) do
       visit edit_link_path(product) + "/content"
       rich_text_editor_input = find("[aria-label='Content editor']")
       select_disclosure "Insert" do
-        click_on "Twitter post"
+        click_on "X post"
       end
       within_modal do
         fill_in "URL", with: tweet_url
@@ -692,11 +692,13 @@ describe("Product Edit Rich Text Editor", type: :system, js: true) do
         expect(page).to have_selector("article")
 
         find("[aria-label='Actions']").click
-        within("[role='menu']") do
-          click_on "Settings"
-        end
-        expect(page).to have_checked_field("Only my products")
       end
+
+      within("[role='menu']") do
+        click_on "Settings"
+      end
+
+      expect(page).to have_checked_field("Only my products")
     end
 
     it "allows updating the More like this block with directly affiliated products" do
@@ -706,12 +708,12 @@ describe("Product Edit Rich Text Editor", type: :system, js: true) do
 
       within ".node-moreLikeThis" do
         find("[aria-label='Actions']").click
-        within("[role='menu']") do
-          click_on "Settings"
-        end
-        find("label", text: "My products and affiliated").click
-        expect(page).not_to have_selector("[role='menu']")
       end
+      within("[role='menu']") do
+        click_on "Settings"
+      end
+      find("label", text: "My products and affiliated").click
+      expect(page).not_to have_selector("[role='menu']")
     end
 
     it "shows a placeholder when no product recommendations are received" do
@@ -1079,27 +1081,27 @@ describe("Product Edit Rich Text Editor", type: :system, js: true) do
         visit edit_link_path(@product) + "/content"
 
         within find_embed(name: "First file").hover do
-          select_disclosure "Actions" do
-            expect(page).to have_menuitem("Move to folder...")
-          end
+          toggle_disclosure "Actions"
+          expect(page.document).to have_menuitem("Move to folder...")
+          toggle_disclosure "Actions", expand: false
         end
 
         within find_file_group("Folder 1").hover do
-          select_disclosure "Actions" do
-            expect(page).to_not have_menuitem("Move to folder...")
-          end
+          toggle_disclosure "Actions"
+          expect(page.document).to_not have_menuitem("Move to folder...")
+          toggle_disclosure "Actions", expand: false
         end
 
         within find_embed(name: "6F0E4C97-B72A4E69-A11BF6C4-AF6517E7").hover do
-          select_disclosure "Actions" do
-            expect(page).to_not have_menuitem("Move to folder...")
-          end
+          toggle_disclosure "Actions"
+          expect(page.document).to_not have_menuitem("Move to folder...")
+          toggle_disclosure "Actions", expand: false
         end
 
         within find_embed(name: "Posts (emails) sent to customers of this product will appear here").hover do
-          select_disclosure "Actions" do
-            expect(page).to_not have_menuitem("Move to folder...")
-          end
+          toggle_disclosure "Actions"
+          expect(page.document).to_not have_menuitem("Move to folder...")
+          toggle_disclosure "Actions", expand: false
         end
       end
     end

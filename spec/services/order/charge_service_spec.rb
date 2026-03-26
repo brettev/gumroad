@@ -126,10 +126,6 @@ describe Order::ChargeService, :vcr do
       }
     end
 
-    before do
-      allow_any_instance_of(Purchase).to receive(:flat_fee_applicable?).and_return(true)
-    end
-
     it "charges all purchases in the order with the payment method provided in params" do
       create(:merchant_account, user: seller_1, charge_processor_merchant_id: create_verified_stripe_account(country: "US").id)
 
@@ -344,10 +340,10 @@ describe Order::ChargeService, :vcr do
       charge_responses = Order::ChargeService.new(order:, params:).perform
       expect(order.purchases.in_progress.count).to eq(2)
       expect(charge_responses.size).to eq(2)
-      expect(charge_responses[charge_responses.keys[0]]).to include(success: true, requires_card_action: true, client_secret: anything,
-                                                                    order: { id: order.external_id, stripe_connect_account_id: nil })
-      expect(charge_responses[charge_responses.keys[1]]).to include(success: true, requires_card_action: true, client_secret: anything,
-                                                                    order: { id: order.external_id, stripe_connect_account_id: nil })
+      expect(charge_responses[charge_responses.keys[0]]).to include(success: true, requires_card_action: true, client_secret: anything)
+      expect(Order.find_by_secure_external_id(charge_responses[charge_responses.keys[0]][:order][:id], scope: "confirm")).to eq(order)
+      expect(charge_responses[charge_responses.keys[1]]).to include(success: true, requires_card_action: true, client_secret: anything)
+      expect(Order.find_by_secure_external_id(charge_responses[charge_responses.keys[1]][:order][:id], scope: "confirm")).to eq(order)
     end
 
     it "creates multiple charges in case of purchases from different sellers" do
