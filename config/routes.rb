@@ -1027,6 +1027,8 @@ Rails.application.routes.draw do
   constraints ProductCustomDomainConstraint do
     get "/.well-known/acme-challenge/:token", to: "acme_challenges#show"
     product_tracking_routes(named_routes: false)
+    get "/l/:id", to: "links#show", defaults: { format: "html" }
+    get "/l/:id/:code", to: "links#show", defaults: { format: "html" }
     get "/", to: "links#show", defaults: { format: "html" }
   end
 
